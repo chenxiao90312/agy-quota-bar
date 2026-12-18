@@ -14,7 +14,7 @@
   "homepage": "https://github.com/chenxiao90312/agy-quota-bar#readme",
   "type": "module",
   "bin": {
-    "agy-quota-bar": "./bin/setup.mjs"
+    "agy-quota-bar": "bin/setup.mjs"
   },
   "files": [
     "bin",
