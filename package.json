@@ -1,0 +1,42 @@
+{
+  "name": "agy-quota-bar",
+  "version": "0.1.0",
+  "description": "Statusline for the Antigravity CLI (agy): quota progress bars (5h / weekly), context usage and session tokens. Always 3 lines, works with agent-deck.",
+  "license": "MIT",
+  "author": "Jemin (Chen Xiao) <chenxiao90312@gmail.com>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/chenxiao90312/agy-quota-bar.git"
+  },
+  "bugs": {
+    "url": "https://github.com/chenxiao90312/agy-quota-bar/issues"
+  },
+  "homepage": "https://github.com/chenxiao90312/agy-quota-bar#readme",
+  "type": "module",
+  "bin": {
+    "agy-quota-bar": "./bin/setup.mjs"
+  },
+  "files": [
+    "bin",
+    "lib",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "antigravity",
+    "agy",
+    "statusline",
+    "quota",
+    "usage",
+    "gemini",
+    "claude",
+    "terminal",
+    "agent-deck"
+  ],
+  "scripts": {
+    "test": "node --test"
+  }
+}
