@@ -119,7 +119,7 @@ test/                       node --test；statusline-*.json 是真实 payload �
 - payload 与 transcript 的格式来自 agy 1.5.26–1.6.0 的实测，agy 没有公开文档。格式变了的话 Session 会退回 payload 兜底，不会报错。
 - 脚本连续失败（比如 `node` 不在 PATH 上）时，agy 会自动禁用自定义 statusline 并恢复内置的那一个；修好后执行 `/statusline enable`。配了 `stack_with_default` 时 agent-deck 仍能认出状态，因为那一行是 agy 自己画的。
 - agent-deck 的 Antigravity 识别规则在它的 `internal/tmux/detector.go`。上游改了规则的话，`stack_with_default` 和「最多 3 行」的约定要跟着看。
-- 单元测试在 macOS 和 Linux 上都通过；在真实 agy 里渲染只在 macOS 上验证过，Windows 没有测。`npx` 自动写配置这一步写的格式和 `/statusline` 落盘的一致，但还没有在真实 agy 上走一遍。
+- 单元测试在 macOS 和 Linux 上都通过，在真实 agy 里的渲染两个平台都验证过（agy 1.6.0）；Windows 没有测。
 
 ## 开发
 

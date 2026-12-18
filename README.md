@@ -119,7 +119,7 @@ Everything in `lib/` except the two modules that do I/O is a stateless pure func
 - The payload and transcript formats come from testing agy 1.5.26–1.6.0; agy has no public documentation for them. If the formats change, Session falls back to the payload without failing.
 - When the script fails repeatedly (for example `node` not on PATH), agy disables the custom statusline and restores the built-in one; after fixing the cause, run `/statusline enable`. With `stack_with_default` set, agent-deck can still tell the state because that row is drawn by agy itself.
 - agent-deck's Antigravity detection rules live in its `internal/tmux/detector.go`. If upstream changes them, the `stack_with_default` and "at most 3 lines" conventions need a second look.
-- Unit tests pass on macOS and Linux; rendering inside the real agy has only been verified on macOS, and Windows is untested. The config written by `npx` has the same format `/statusline` writes, but that step hasn't been exercised in the real agy yet.
+- Unit tests pass on macOS and Linux, and rendering inside the real agy is verified on both (agy 1.6.0); Windows is untested.
 
 ## Development
 
