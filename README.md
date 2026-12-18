@@ -1,45 +1,50 @@
+<p align="right">
+  <strong>English</strong> |
+  <a href="https://github.com/chenxiao90312/agy-quota-bar/blob/main/README.zh-CN.md">简体中文</a>
+</p>
+
 # agy-quota-bar
 
-给 Antigravity CLI（`agy`）用的 statusline：额度进度条、上下文占用、会话累计 token。零配置，任何终端宽度下都固定 3 行，可以和 agent-deck 一起用。
+A statusline for the Antigravity CLI (`agy`): quota progress bars, context usage and cumulative session tokens. Zero config, always exactly 3 lines at any terminal width, works with agent-deck.
 
-和 [cc-quota-bar](https://github.com/chenxiao90312/cc-quota-bar)（Claude Code 的 statusline）是同一个作者的姐妹包：外观一致，代码各自独立。
+A sister package to [cc-quota-bar](https://github.com/chenxiao90312/cc-quota-bar) (the statusline for Claude Code), by the same author: they look the same, but the code is independent.
 
 ```
-zheming@ZhemingsMacBook.local /Users/zheming/Jemin/desk (main)
+demo@mac.local /Users/demo/Jemin/desk (main)
 Model: Gemini 4 Neon (High) | Usage: 5h ░░░░░░░░   1% 2.3h  7d ████░░░░  57% 2.7d
 Ctx: 346k(67%)              | Session: 11.4M in:9.4M/11.4M(82%) out:70k
 ```
 
-零依赖，只需要 Node ≥ 18（本机在 v24.16.0 上验证）。在 agy 1.5.26–1.5.32、1.6.0 上实测。
+Zero dependencies, Node ≥ 18 only (verified on v24.16.0). Tested on agy 1.5.26–1.5.32 and 1.6.0.
 
-## 显示内容
+## What it shows
 
-| 位置 | 内容 | 来源 |
+| Slot | Content | Source |
 |---|---|---|
-| 行 1 | `user@host 目录 (分支)` | 系统；目录取 payload 的 `workspace.current_dir` |
-| Model | 当前模型 | payload 的 `model.display_name` |
-| Usage | 当前模型所属额度组的 5h / 周用量进度条与重置倒计时 | payload 的 `quota` |
-| Ctx | 上下文占用 token 数与百分比 | payload 的 `context_window.total_input_tokens` / `used_percentage` |
-| Session | 本会话累计 token、缓存命中率、累计输出 | 会话 transcript 逐个模型步累加 |
+| Line 1 | `user@host directory (branch)` | System; directory from `workspace.current_dir` in the payload |
+| Model | Current model | `model.display_name` in the payload |
+| Usage | 5h / weekly quota progress bars with reset countdowns, for the quota group the current model belongs to | `quota` in the payload |
+| Ctx | Context usage: token count and percentage | `context_window.total_input_tokens` / `used_percentage` in the payload |
+| Session | Cumulative tokens for the session, cache hit rate, cumulative output | Summed over the model steps of the session transcript |
 
-- **Usage**：Gemini 系模型看 `gemini-5h` / `gemini-weekly`，Claude / GPT 系模型看 `3p-5h` / `3p-weekly`（按模型名识别）。进度条是已用比例（`1 - remaining_fraction`），60% 转黄、80% 转红。
-- **Session**：`in:缓存命中/全部输入(命中率%)`。cc-quota-bar 里的 `cacheW`（写缓存）这里没有，transcript 里没有对应数据。
-- **窄终端**：始终 3 行，不换行、不超过终端宽度。行 1 放不下时从左裁掉路径的前几段，分支名保留；行 2、行 3 整行放不下时右栏换成紧凑形式（Usage 只留 5h 那一桶，Session 只留 `out:N`），再放不下只留左栏，最后截断加 `…`。
+- **Usage**: Gemini models use `gemini-5h` / `gemini-weekly`; Claude / GPT models use `3p-5h` / `3p-weekly` (detected by model name). The bar shows the used fraction (`1 - remaining_fraction`) and turns yellow at 60% and red at 80%.
+- **Session**: `in:<cache hits>/<all input>(<hit rate>%)`. There is no `cacheW` (cache writes) like in cc-quota-bar, because the transcript has no such data.
+- **Narrow terminals**: always 3 lines: no wrapping, never wider than the terminal. When line 1 doesn't fit, path segments are trimmed from the left and the branch name is kept. When line 2 or 3 doesn't fit, the right column switches to a compact form (Usage keeps only the 5h bucket, Session only `out:N`); if it still doesn't fit, only the left column is kept, and as a last resort the line is truncated with `…`.
 
-## 安装
+## Install
 
 ```
 npx agy-quota-bar
 ```
 
-一条命令装完，重复执行是安全的：
+One command does everything, and it is safe to re-run:
 
-1. 把代码复制到 `~/.local/share/agy-quota-bar/`。不想放这里，加 `--dir <目录>`；目标目录里如果有别的东西（不是本包之前装的），会拒绝安装。新版本先拷到暂存目录，冒烟测试过了才换入：中途被打断，或者新版本有问题，都不会弄坏现有的安装，重跑一次就会补齐。
-2. 跑一次冒烟测试。
-3. 把 `statusLine` 写进 `~/.gemini/antigravity-cli/settings.json`。只增改这一项，其余的内容原样保留；要改之前先备份原文件，内容和现在一样时不写。没找到 agy 的配置目录（还没装 agy，或者一次都没启动过）就跳过这一步，装好之后重跑一次即可。
-4. 打印下一步。
+1. Copies the code to `~/.local/share/agy-quota-bar/`. Pass `--dir <directory>` to put it elsewhere; if the target directory already contains something else (not a previous install of this package), the install is refused. A new version is first copied to a staging directory and swapped in only after the smoke test passes, so an interrupted run or a broken release never damages a working install. Running it again completes the job.
+2. Runs a smoke test.
+3. Writes `statusLine` into `~/.gemini/antigravity-cli/settings.json`. Only that key is added or changed; everything else is left as it is. The original file is backed up before writing, and nothing is written when the content is already current. If agy's config directory is not found (agy isn't installed or has never been started), this step is skipped; run the command again once agy is set up.
+4. Prints what to do next.
 
-新开一个 agy 会话就能看到。写进去的是：
+Start a new agy session and the statusline is there. What gets written is:
 
 ```json
 "statusLine": {
@@ -48,14 +53,14 @@ npx agy-quota-bar
 }
 ```
 
-- 命令里的 `node` 取自 agy 进程的 PATH。
-- 已经在运行的 agy 会话不会读新配置，重启即可。
-- 升级：再跑一次 `npx agy-quota-bar`。卸载：在 agy 里执行 `/statusline delete`，再删除 `~/.local/share/agy-quota-bar`。
-- 不经 npm、直接用源码：在 agy 里执行 `/statusline node "/path/to/agy-quota-bar/bin/statusline.mjs"`。
+- `node` in the command is looked up on the PATH of the agy process.
+- Sessions that are already running don't pick up the new config; restart them.
+- Upgrade: run `npx agy-quota-bar` again. Uninstall: run `/statusline delete` in agy, then delete `~/.local/share/agy-quota-bar`.
+- Without npm, straight from a checkout: run `/statusline node "/path/to/agy-quota-bar/bin/statusline.mjs"` in agy.
 
-### 配合 agent-deck 使用
+### Using with agent-deck
 
-用 agent-deck 管理 agy 会话时要带上 `stack_with_default`：跑 `npx agy-quota-bar --stack-with-default`（已经装过的话，这样重跑一次就会改过去），或者手工把下面这段写进 `~/.gemini/antigravity-cli/settings.json`。agent-deck 靠输入框正下方那一行判断 agy 是空闲还是在工作（`? for shortcuts` / `esc to cancel`），发消息前也靠它确认输入框在。配了自定义 statusline 之后 agy 默认不再画那一行，agent-deck 就认不出状态：工作显示空闲、`session send` 发不进去、空闲会话启动 2 分钟后被杀。加上 `stack_with_default` 那一行就还在，agent-deck 不用做任何改动。
+When agy sessions are managed by agent-deck, `stack_with_default` is required: run `npx agy-quota-bar --stack-with-default` (if it is already installed, re-running it this way switches the config), or write the following into `~/.gemini/antigravity-cli/settings.json` by hand. agent-deck reads the row right under the input box to tell whether agy is idle or working (`? for shortcuts` / `esc to cancel`), and relies on it to confirm the input box is there before sending a message. Once a custom statusline is configured, agy stops drawing that row by default and agent-deck can no longer tell the state: working sessions look idle, `session send` doesn't go through, and idle sessions get killed 2 minutes after start. Adding the `stack_with_default` line keeps that row, and agent-deck needs no changes.
 
 ```json
 "statusLine": {
@@ -65,61 +70,61 @@ npx agy-quota-bar
 }
 ```
 
-agent-deck 只允许那一行之后到屏幕底部再有 3 行，所以 statusline 在任何宽度下都只输出 3 行；`test/agent-deck-compat.test.mjs` 把这条约束固定了下来。在 agy 1.5.32、agent-deck v1.16.44 上实测可用。
+agent-deck allows only 3 more lines between that row and the bottom of the screen, which is why the statusline outputs exactly 3 lines at any width; `test/agent-deck-compat.test.mjs` pins this constraint down. Verified with agy 1.5.32 and agent-deck v1.16.44.
 
-## 工作原理
+## How it works
 
-agy 在每次状态变化时调用命令，把一份 JSON（`StatusLineData`）写到 stdin，命令 stdout 的内容就是 statusline。实测启动加一次约 31 秒的回合一共调用了 21 次，不是逐帧刷新。
+agy calls the command on every state change, writes a JSON payload (`StatusLineData`) to stdin, and uses whatever the command prints to stdout as the statusline. Measured on one startup plus a turn of about 31 seconds: 21 calls in total, not a per-frame refresh.
 
-脚本用到的字段：
+Fields the script reads:
 
-- `model.id` / `model.display_name`、`terminal_width`
-- `quota.<组>-5h` / `.weekly` 的 `remaining_fraction`、`reset_in_seconds`、`reset_time`、`disabled`
-- `context_window.total_input_tokens`、`context_window_size`、`used_percentage`、`total_output_tokens`
-- `workspace.current_dir`、`cwd`、`vcs.type`、`transcript_path`
+- `model.id` / `model.display_name`, `terminal_width`
+- `quota.<group>-5h` / `.weekly`: `remaining_fraction`, `reset_in_seconds`, `reset_time`, `disabled`
+- `context_window.total_input_tokens`, `context_window_size`, `used_percentage`, `total_output_tokens`
+- `workspace.current_dir`, `cwd`, `vcs.type`, `transcript_path`
 
-几个实测得到的坑，代码里都做了处理：
+A few pitfalls found by testing, all handled in the code:
 
-- **`total_input_tokens` 不是会话累计输入**，而是当前上下文占用的估算。真正的逐次用量在会话 transcript 里：`~/.gemini/antigravity-cli/brain/<会话 id>/.system_generated/logs/transcript.jsonl`，每个模型步一行，带 `input_tokens`（未命中缓存的输入）、`cache_read_tokens`、`output_tokens`。
-- **payload 的 `transcript_path` 指向桌面版的目录**（`~/.gemini/antigravity/…`），CLI 会话的实际在 `~/.gemini/antigravity-cli/…`。原路径不存在时会到同一根目录下的其它应用目录里找。
-- **`vcs` 只有 `type` 没有 `branch`**，分支名自己问 git。
-- **`remaining_fraction` 带 `omitempty`**，缺失表示 0，即额度已耗尽。
-- 启动瞬间 `context_window_size` 为 0、`current_usage` 为 null、`quota` 还没到，都要能渲染。
+- **`total_input_tokens` is not the session's cumulative input**; it is an estimate of what the current context occupies. The real per-turn usage lives in the session transcript: `~/.gemini/antigravity-cli/brain/<session id>/.system_generated/logs/transcript.jsonl`, one line per model step, with `input_tokens` (input that missed the cache), `cache_read_tokens` and `output_tokens`.
+- **`transcript_path` in the payload points into the desktop app's directory** (`~/.gemini/antigravity/…`), while CLI sessions actually live under `~/.gemini/antigravity-cli/…`. When the original path doesn't exist, the other app directories under the same root are searched.
+- **`vcs` has `type` but no `branch`**, so the branch name is asked from git.
+- **`remaining_fraction` is `omitempty`**: missing means 0, i.e. the quota is used up.
+- At the very start `context_window_size` is 0, `current_usage` is null and `quota` hasn't arrived yet; all of it has to render.
 
-transcript 读不到时（新会话还没有模型步、路径规则变了），Session 退回 payload 的累计输出（`out:61k`），再不行显示 `--`。
+When the transcript can't be read (a new session has no model steps yet, or the path rules changed), Session falls back to the payload's cumulative output (`out:61k`), and finally to `--`.
 
-## 目录结构
+## Project layout
 
 ```
-bin/statusline.mjs          statusline 入口：读 stdin，输出 3 行
-bin/setup.mjs               npx 入口：部署、冒烟测试、写 agy 配置、打印下一步
-lib/statusline.mjs          statusline 主流程，全部 I/O 都在这里（git、transcript 文件）
-lib/setup.mjs               安装逻辑和 agy 配置的写入
-lib/model.mjs               payload → 视图模型（纯函数）
-lib/render.mjs              视图模型 → 文本（纯函数）
-lib/transcript.mjs          transcript.jsonl → 累计 token（纯函数）
-lib/resolve-transcript.mjs  transcript 候选路径（纯函数）
-lib/format.mjs              颜色、token 缩写、进度条、显示列宽
-test/                       node --test；statusline-*.json 是真实 payload 脱敏后的样本，transcript-sample.jsonl 是按真实结构手写的样例
+bin/statusline.mjs          statusline entry point: reads stdin, prints 3 lines
+bin/setup.mjs               npx entry point: deploy, smoke test, write agy config, print next steps
+lib/statusline.mjs          statusline main flow; all I/O lives here (git, transcript file)
+lib/setup.mjs               install logic and writing the agy config
+lib/model.mjs               payload → view model (pure function)
+lib/render.mjs              view model → text (pure function)
+lib/transcript.mjs          transcript.jsonl → cumulative tokens (pure function)
+lib/resolve-transcript.mjs  candidate transcript paths (pure function)
+lib/format.mjs              colors, token abbreviations, progress bars, display width
+test/                       node --test; statusline-*.json are sanitized real payloads, transcript-sample.jsonl is a hand-written sample following the real structure
 ```
 
-`lib/` 下除了两个带 I/O 的模块，其余都是无状态的纯函数。
+Everything in `lib/` except the two modules that do I/O is a stateless pure function.
 
-## 已知限制
+## Known limitations
 
-- 子代理（subagent）的用量不在主 transcript 里，Session 不包含这部分。
-- 只用订阅额度（`quota`），没有用 payload 的 `cost`。
-- Ctx 的百分比直接用 agy 给的 `used_percentage`，和 agy 自己显示的保持一致。agy 1.6.0 上它和 `context_window_size` 对不上，这里照 agy 给的显示，不自己算。
-- 列宽按「东亚宽字符 / 全角占 2 列，其余占 1 列」计算。在把 `█ ░ …` 这类宽度不确定的字符按 2 列渲染的终端里，进度条会比计算值宽。
-- payload 与 transcript 的格式来自 agy 1.5.26–1.6.0 的实测，agy 没有公开文档。格式变了的话 Session 会退回 payload 兜底，不会报错。
-- 脚本连续失败（比如 `node` 不在 PATH 上）时，agy 会自动禁用自定义 statusline 并恢复内置的那一个；修好后执行 `/statusline enable`。配了 `stack_with_default` 时 agent-deck 仍能认出状态，因为那一行是 agy 自己画的。
-- agent-deck 的 Antigravity 识别规则在它的 `internal/tmux/detector.go`。上游改了规则的话，`stack_with_default` 和「最多 3 行」的约定要跟着看。
-- 单元测试在 macOS 和 Linux 上都通过；在真实 agy 里渲染只在 macOS 上验证过，Windows 没有测。`npx` 自动写配置这一步写的格式和 `/statusline` 落盘的一致，但还没有在真实 agy 上走一遍。
+- Usage of subagents isn't in the main transcript, so Session doesn't include it.
+- Only the subscription quota (`quota`) is used; the payload's `cost` is not.
+- The Ctx percentage is taken straight from agy's `used_percentage` to match what agy itself shows. On agy 1.6.0 it doesn't line up with `context_window_size`; this package follows what agy gives rather than computing its own.
+- Column widths are computed as "East Asian wide / fullwidth characters take 2 columns, everything else 1". In terminals that render characters of ambiguous width like `█ ░ …` as 2 columns, the progress bars come out wider than computed.
+- The payload and transcript formats come from testing agy 1.5.26–1.6.0; agy has no public documentation for them. If the formats change, Session falls back to the payload without failing.
+- When the script fails repeatedly (for example `node` not on PATH), agy disables the custom statusline and restores the built-in one; after fixing the cause, run `/statusline enable`. With `stack_with_default` set, agent-deck can still tell the state because that row is drawn by agy itself.
+- agent-deck's Antigravity detection rules live in its `internal/tmux/detector.go`. If upstream changes them, the `stack_with_default` and "at most 3 lines" conventions need a second look.
+- Unit tests pass on macOS and Linux; rendering inside the real agy has only been verified on macOS, and Windows is untested. The config written by `npx` has the same format `/statusline` writes, but that step hasn't been exercised in the real agy yet.
 
-## 开发
+## Development
 
 ```
 npm test
 ```
 
-133 个用例，不调用真实的 agy、agent-deck 或 tmux。在 macOS（Node v24.16.0）和 Linux（Node v26.12.1）上跑过。
+133 test cases; none of them call the real agy, agent-deck or tmux. Run on macOS (Node v24.16.0) and Linux (Node v26.12.1).
